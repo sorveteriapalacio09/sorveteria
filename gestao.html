@@ -48,7 +48,6 @@
     .nav a.active { background: var(--azul-escuro); color: #fff; }
     .nav a.inactive { background: rgba(255,255,255,0.88); color: var(--azul-escuro); border: 2px solid #bae6fd; }
 
-    /* Tela de bloqueio por senha */
     .lock-card {
       background: var(--creme); border: 3px solid #fff; border-radius: 22px;
       padding: 24px 18px; max-width: 380px; margin: 18px auto 0; text-align: center;
@@ -67,18 +66,25 @@
     }
     .lock-erro.visivel { display: block; }
 
-    /* Resumo KPIs */
     .resumo {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px;
     }
     .kpi {
       background: var(--creme); border: 2px solid #fff; border-radius: 16px;
-      padding: 12px 10px; text-align: center; box-shadow: 0 6px 14px rgba(2,62,138,0.08);
+      padding: 12px 8px; text-align: center; box-shadow: 0 6px 14px rgba(2,62,138,0.08);
     }
-    .kpi span { display: block; font-size: 0.72rem; font-weight: 800; color: var(--azul-medio); }
-    .kpi strong { display: block; margin-top: 3px; font-size: 1.12rem; font-weight: 900; }
+    .kpi span { display: block; font-size: 0.7rem; font-weight: 800; color: var(--azul-medio); }
+    .kpi strong { display: block; margin-top: 3px; font-size: 1.05rem; font-weight: 900; }
     .kpi.verde strong { color: #065f46; }
     .kpi.amarelo strong { color: #b45309; }
+
+    .tarifa-card {
+      background: var(--creme); border-radius: 16px; padding: 12px; margin-bottom: 12px;
+      box-shadow: 0 6px 14px rgba(2,62,138,0.08);
+    }
+    .tarifa-card h2 { font-size: 0.92rem; font-weight: 900; margin-bottom: 8px; }
+    .tarifa-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+    .tarifa-msg { margin-top: 6px; font-size: 0.78rem; font-weight: 800; color: #065f46; min-height: 18px; }
 
     .filtros {
       background: var(--creme); border-radius: 16px; padding: 10px; margin-bottom: 12px;
@@ -88,7 +94,7 @@
     .filtros-linha-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; }
     .campo-filtro { min-width: 0; }
     .campo-filtro label { display: block; font-size: 0.72rem; font-weight: 800; color: var(--azul-medio); margin-bottom: 3px; }
-    select, input[type="date"] {
+    select, input[type="date"], input[type="number"] {
       display: block; width: 100%; min-width: 0; padding: 9px 8px; border-radius: 10px;
       border: 2px solid #bae6fd; font-family: 'Nunito', sans-serif; font-weight: 700;
       font-size: 0.84rem; color: var(--azul-escuro); background: #fff; min-height: 40px;
@@ -99,7 +105,9 @@
     @media (max-width: 620px) {
       .acoes { grid-template-columns: 1fr 1fr; }
       #btnMarcarPagos { grid-column: 1 / -1; }
-      .resumo { grid-template-columns: 1fr; }
+      .resumo { grid-template-columns: 1fr 1fr; }
+      .tarifa-grid { grid-template-columns: 1fr 1fr; }
+      #btnSalvarValor { grid-column: 1 / -1; }
     }
 
     .btn {
@@ -111,7 +119,6 @@
     .btn-pago { background: var(--verde); color: #fff; }
     .btn-pend { background: #fef3c7; color: #b45309; border: 2px solid #fcd34d; }
 
-    /* Resumo por funcionário */
     .funcionarios-resumo {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
       gap: 8px; margin-bottom: 12px;
@@ -144,11 +151,11 @@
     .status-btn.pago { background: #d1fae5; color: #065f46; }
 
     .horarios {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
       background: rgba(224,244,255,0.55); border-radius: 10px; padding: 8px; text-align: center;
     }
     .horarios span { display: block; font-size: 0.72rem; font-weight: 700; color: var(--azul-medio); }
-    .horarios strong { font-size: 0.95rem; font-weight: 900; }
+    .horarios strong { font-size: 0.92rem; font-weight: 900; }
     .falta { color: var(--vermelho); font-weight: 800; }
 
     .obs-txt {
@@ -156,7 +163,6 @@
       background: rgba(255,255,255,0.75); padding: 5px 9px; border-radius: 8px;
     }
 
-    /* Overlay do logo */
     .overlay-reg {
       position: fixed; inset: 0; background: rgba(2, 62, 138, 0.52);
       backdrop-filter: blur(5px); display: none; align-items: center;
@@ -218,7 +224,7 @@
 
     <div id="telaBloqueio" class="lock-card">
       <h2>Acesso da Gestão</h2>
-      <p>Digite o PIN para consultar horas e controlar pagamentos.</p>
+      <p>Digite o PIN para consultar horas, valores e pagamentos.</p>
       <input type="password" id="inputPin" inputmode="numeric" placeholder="PIN de acesso" maxlength="12">
       <div id="lockErro" class="lock-erro">PIN incorreto. Tente novamente.</div>
       <button type="button" class="btn btn-prim" style="width:100%" id="btnEntrar">Entrar</button>
@@ -230,6 +236,10 @@
           <span>Total de horas</span>
           <strong id="kpiHoras">00:00</strong>
         </div>
+        <div class="kpi">
+          <span>Valor total</span>
+          <strong id="kpiValor">R$ 0,00</strong>
+        </div>
         <div class="kpi verde">
           <span>Dias pagos</span>
           <strong id="kpiPagos">0</strong>
@@ -238,6 +248,16 @@
           <span>Dias pendentes</span>
           <strong id="kpiPendentes">0</strong>
         </div>
+      </div>
+
+      <div class="tarifa-card">
+        <h2>Valor da hora por funcionário (somente Gestão)</h2>
+        <div class="tarifa-grid">
+          <select id="tarifaFunc"><option value="">Selecione...</option></select>
+          <input type="number" id="tarifaValor" step="0.01" min="0" placeholder="Ex: 15.00">
+          <button type="button" class="btn btn-prim" id="btnSalvarValor">Salvar valor</button>
+        </div>
+        <div id="tarifaMsg" class="tarifa-msg"></div>
       </div>
 
       <div class="filtros">
@@ -295,18 +315,34 @@
 
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzuIVkYkwnJV1aIAMUVjiZzoArx753sKdxfNazqs0Ao-DaXHQp2ax2UbjNSx_xFZdM-bw/exec';
-    const SENHA_GESTAO = '1234'; // Altere aqui para o PIN da gestão
+    const SENHA_GESTAO = '1234';
     const CHAVE_SESSAO = 'palacio_gestao_ok';
+    const CHAVE_VALORES_CACHE = 'palacio_valores_hora_cache';
 
     const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
     let batidas = [];
     let funcionarios = [];
     let pagos = {};
+    let valoresHora = {};
     let gruposVisiveis = [];
 
     const telaBloqueio = document.getElementById('telaBloqueio');
     const painelGestao = document.getElementById('painelGestao');
     const overlay = document.getElementById('overlayGestao');
+
+    function lerCacheValores() {
+      try {
+        return JSON.parse(localStorage.getItem(CHAVE_VALORES_CACHE) || '{}') || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function salvarCacheValores(mapa) {
+      try {
+        localStorage.setItem(CHAVE_VALORES_CACHE, JSON.stringify(mapa || {}));
+      } catch {}
+    }
 
     function abrirOverlay(texto, sub = 'Aguarde um instante') {
       overlay.classList.remove('sucesso');
@@ -361,6 +397,17 @@
       return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
     }
 
+    function calcularValor(mins, funcionario) {
+      const tarifa = Number(valoresHora[funcionario] || 0);
+      if (mins === null || !tarifa || tarifa <= 0) return null;
+      return (mins / 60) * tarifa;
+    }
+
+    function formatarMoeda(valor) {
+      if (valor === null || isNaN(valor)) return '--';
+      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
     function desbloquear() {
       telaBloqueio.style.display = 'none';
       painelGestao.style.display = 'block';
@@ -384,8 +431,60 @@
       if (e.key === 'Enter') tentarLogin();
     });
 
+    function sincronizarSelectTarifa() {
+      const sel = document.getElementById('tarifaFunc');
+      const atual = sel.value;
+      const todos = Array.from(new Set([...funcionarios, ...Object.keys(valoresHora)])).sort();
+      sel.innerHTML = '<option value="">Selecione...</option>' +
+        todos.map(f => `<option value="${f}" ${f === atual ? 'selected' : ''}>${f}</option>`).join('');
+      if (sel.value && valoresHora[sel.value] !== undefined) {
+        document.getElementById('tarifaValor').value = valoresHora[sel.value];
+      }
+    }
+
+    document.getElementById('tarifaFunc').addEventListener('change', (e) => {
+      const nome = e.target.value;
+      document.getElementById('tarifaValor').value = nome && valoresHora[nome] !== undefined ? valoresHora[nome] : '';
+    });
+
+    document.getElementById('btnSalvarValor').addEventListener('click', async () => {
+      const nome = document.getElementById('tarifaFunc').value;
+      const raw = document.getElementById('tarifaValor').value;
+      const msg = document.getElementById('tarifaMsg');
+      if (!nome) {
+        msg.textContent = 'Selecione um funcionário.';
+        return;
+      }
+      const valorNum = Number(raw);
+      if (raw === '' || isNaN(valorNum) || valorNum < 0) {
+        msg.textContent = 'Informe um valor válido em R$.';
+        return;
+      }
+
+      if (valorNum === 0) delete valoresHora[nome];
+      else valoresHora[nome] = valorNum;
+      salvarCacheValores(valoresHora);
+
+      abrirOverlay('Salvando valor/hora...', `Atualizando ${nome}`);
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'setValorHora', funcionario: nome, valorHora: valorNum })
+        });
+        render();
+        msg.textContent = valorNum > 0
+          ? `Valor de ${nome} salvo: ${formatarMoeda(valorNum)}/h`
+          : `Valor de ${nome} removido.`;
+        await concluirOverlay('Valor salvo!', 'Visível na consulta');
+      } catch {
+        fecharOverlay();
+        msg.textContent = 'Salvo localmente; verifique o Apps Script.';
+      }
+    });
+
     async function carregar() {
-      abrirOverlay('Carregando gestão...', 'Buscando batidas e pagamentos');
+      abrirOverlay('Carregando gestão...', 'Buscando batidas, pagamentos e valores');
       const travaSeguranca = setTimeout(() => fecharOverlay(), 8000);
       try {
         const res = await fetch(`${SCRIPT_URL}?t=${Date.now()}`);
@@ -393,6 +492,8 @@
         batidas = json.batidas || [];
         funcionarios = json.funcionarios || [];
         pagos = json.pagos || {};
+        valoresHora = { ...lerCacheValores(), ...(json.valoresHora || {}) };
+        salvarCacheValores(valoresHora);
 
         const sel = document.getElementById('filtroFunc');
         const atual = sel.value;
@@ -400,6 +501,7 @@
           funcionarios.map(f => `<option value="${f}">${f}</option>`).join('');
         if (atual) sel.value = atual;
 
+        sincronizarSelectTarifa();
         render();
       } finally {
         clearTimeout(travaSeguranca);
@@ -439,6 +541,7 @@
       });
 
       let totalMins = 0;
+      let totalReais = 0;
       let totalPagos = 0;
       let totalPendentes = 0;
       const porFunc = {};
@@ -448,28 +551,36 @@
         if (isPago) totalPagos++; else totalPendentes++;
 
         const mins = minutosDiff(g.entrada?.hora, g.saida?.hora);
+        const val = calcularValor(mins, g.funcionario);
         if (mins !== null) totalMins += mins;
+        if (val !== null) totalReais += val;
 
         if (!porFunc[g.funcionario]) {
-          porFunc[g.funcionario] = { mins: 0, pagos: 0, pendentes: 0 };
+          porFunc[g.funcionario] = { mins: 0, reais: 0, pagos: 0, pendentes: 0 };
         }
         if (mins !== null) porFunc[g.funcionario].mins += mins;
+        if (val !== null) porFunc[g.funcionario].reais += val;
         if (isPago) porFunc[g.funcionario].pagos++; else porFunc[g.funcionario].pendentes++;
       });
 
       document.getElementById('kpiHoras').textContent = formatarMinutos(totalMins);
+      document.getElementById('kpiValor').textContent = formatarMoeda(totalReais);
       document.getElementById('kpiPagos').textContent = totalPagos;
       document.getElementById('kpiPendentes').textContent = totalPendentes;
 
       document.getElementById('funcionariosResumo').innerHTML = Object.entries(porFunc)
         .sort((a, b) => a[0].localeCompare(b[0]))
-        .map(([nome, info]) => `
-          <div class="func-box">
-            <strong>${nome}</strong>
-            <small>Horas: ${formatarMinutos(info.mins)}</small>
-            <small>Pagos: ${info.pagos} • Pendentes: ${info.pendentes}</small>
-          </div>
-        `).join('');
+        .map(([nome, info]) => {
+          const tarifa = Number(valoresHora[nome] || 0);
+          return `
+            <div class="func-box">
+              <strong>${nome}</strong>
+              <small>Horas: ${formatarMinutos(info.mins)} • ${formatarMoeda(info.reais)}</small>
+              <small>Tarifa: ${tarifa > 0 ? `${formatarMoeda(tarifa)}/h` : 'Não definida'}</small>
+              <small>Pagos: ${info.pagos} • Pendentes: ${info.pendentes}</small>
+            </div>
+          `;
+        }).join('');
 
       const lista = document.getElementById('lista');
       if (!gruposVisiveis.length) {
@@ -481,6 +592,7 @@
         const isPago = !!pagos[g.chave];
         const mins = minutosDiff(g.entrada?.hora, g.saida?.hora);
         const totalTxt = mins !== null ? formatarMinutos(mins) : 'Incompleto';
+        const val = calcularValor(mins, g.funcionario);
         const obsTexto = g.obs.join(' • ');
         return `
           <div class="card ${isPago ? 'pago' : ''}">
@@ -500,6 +612,7 @@
               <div><span>Entrada</span><strong>${g.entrada ? g.entrada.hora : '<span class="falta">Falta</span>'}</strong></div>
               <div><span>Saída</span><strong>${g.saida ? g.saida.hora : '<span class="falta">Falta</span>'}</strong></div>
               <div><span>Total</span><strong>${totalTxt}</strong></div>
+              <div><span>Valor</span><strong>${formatarMoeda(val)}</strong></div>
             </div>
             ${obsTexto ? `<div class="obs-txt">Obs: ${obsTexto}</div>` : ''}
           </div>
@@ -564,8 +677,11 @@
         ? `Período: ${fInicio ? formatarBR(fInicio) : 'início'} até ${fFim ? formatarBR(fFim) : 'hoje'}`
         : 'Período: todos os dias';
 
+      let somaRel = 0;
       const linhas = gruposVisiveis.map(g => {
         const mins = minutosDiff(g.entrada?.hora, g.saida?.hora);
+        const val = calcularValor(mins, g.funcionario);
+        if (val !== null) somaRel += val;
         return `
           <tr>
             <td>${diaSemana(g.data)}</td>
@@ -573,17 +689,17 @@
             <td>${g.entrada ? g.entrada.hora : 'Falta'}</td>
             <td>${g.saida ? g.saida.hora : 'Falta'}</td>
             <td>${mins !== null ? formatarMinutos(mins) : 'Incompleto'}</td>
+            <td>${formatarMoeda(val)}</td>
             <td>${pagos[g.chave] ? 'Pago' : 'Pendente'}</td>
-            <td>${g.obs.join(' • ') || '-'}</td>
           </tr>
         `;
       }).join('');
 
       document.getElementById('areaRelatorio').innerHTML = `
         <h2 style="color:#023e8a">Palácio do Sorvete — Fechamento de Gestão</h2>
-        <p style="margin:4px 0 8px;font-size:0.88rem;">${periodoTxt}</p>
+        <p style="margin:4px 0 8px;font-size:0.88rem;">${periodoTxt} • Total: <strong>${formatarMoeda(somaRel)}</strong></p>
         <table>
-          <thead><tr><th>Data</th><th>Funcionário</th><th>Entrada</th><th>Saída</th><th>Total</th><th>Status</th><th>Obs.</th></tr></thead>
+          <thead><tr><th>Data</th><th>Funcionário</th><th>Entrada</th><th>Saída</th><th>Total</th><th>Valor</th><th>Status</th></tr></thead>
           <tbody>${linhas}</tbody>
         </table>
       `;
