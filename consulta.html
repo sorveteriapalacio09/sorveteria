@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Palácio do Sorvete — Consulta</title>
+
+  <link rel="icon" type="image/jpeg" href="logo.jpeg">
+  <link rel="shortcut icon" type="image/jpeg" href="logo.jpeg">
+  <link rel="apple-touch-icon" href="logo.jpeg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Palácio Ponto">
+  <meta name="application-name" content="Palácio Ponto">
+  <meta name="theme-color" content="#023e8a">
+
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --azul-escuro: #023e8a;
+      --azul-medio: #0077b6;
+      --rosa: #ff5c8a;
+      --vermelho: #e63946;
+      --creme: #fffdf7;
+      --verde: #10b981;
+      --amarelo: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(160deg, #a8e0ff 0%, #e0f4ff 55%, #ffe6ef 100%);
+      min-height: 100vh; padding: 16px 10px 44px; color: var(--azul-escuro);
+      overflow-x: hidden;
+    }
+    .wrap { width: 100%; max-width: 680px; margin: 0 auto; min-width: 0; }
+    .header { text-align: center; margin-bottom: 12px; }
+    .logo {
+      width: 88px; height: 88px; border-radius: 50%; object-fit: cover;
+      border: 4px solid #fff; box-shadow: 0 6px 16px rgba(2, 62, 138, 0.18); background: var(--creme);
+    }
+    .header h1 { margin-top: 6px; font-size: 1.3rem; font-weight: 900; }
+
+    .nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 480px; margin: 0 auto 12px; }
+    .nav a { text-decoration: none; text-align: center; padding: 10px 6px; border-radius: 14px; font-weight: 800; font-size: 0.88rem; }
+    .nav a.active { background: var(--azul-escuro); color: #fff; }
+    .nav a.inactive { background: rgba(255,255,255,0.88); color: var(--azul-escuro); border: 2px solid #bae6fd; }
+
+    .filtros {
+      background: var(--creme); border-radius: 16px; padding: 10px; margin-bottom: 12px;
+      display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 14px rgba(2,62,138,0.08);
+      min-width: 0; overflow: hidden;
+    }
+    .filtros-linha-1 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+    .filtros-linha-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: end;
+    }
+    .campo-filtro { min-width: 0; }
+    .campo-filtro label { display: block; font-size: 0.72rem; font-weight: 800; color: var(--azul-medio); margin-bottom: 3px; }
+
+    select, input[type="date"], input[type="time"], textarea {
+      display: block;
+      width: 100%; min-width: 0; max-width: 100%;
+      padding: 9px 8px; border-radius: 10px; border: 2px solid #bae6fd;
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.84rem;
+      color: var(--azul-escuro); background: #fff;
+    }
+    input[type="date"], input[type="time"] {
+      -webkit-appearance: none;
+      appearance: none;
+      min-height: 40px;
+    }
+
+    .btn-limpar {
+      padding: 9px 12px; min-height: 40px; border-radius: 10px; border: 2px solid #bae6fd;
+      background: #e0f4ff; color: var(--azul-escuro); font-family: 'Nunito', sans-serif;
+      font-weight: 800; font-size: 0.82rem; cursor: pointer; white-space: nowrap;
+    }
+
+    .acoes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    .btn {
+      border: none; border-radius: 12px; padding: 10px 8px; font-family: 'Nunito', sans-serif;
+      font-weight: 800; font-size: 0.86rem; cursor: pointer;
+    }
+    .btn-rel { background: linear-gradient(135deg, var(--rosa), var(--vermelho)); color: #fff; }
+    .btn-sec { background: var(--creme); color: var(--azul-escuro); border: 2px solid #bae6fd; }
+    .btn-zap { background: #16a34a; color: #fff; }
+    .btn-del { background: #fee2e2; color: #991b1b; border: 2px solid #fca5a5; }
+    .btn-del-massa { width: 100%; margin-bottom: 12px; }
+
+    @media (max-width: 520px) {
+      .acoes { grid-template-columns: 1fr 1fr; }
+      #btnZap { grid-column: 1 / -1; }
+    }
+
+    .lista { display: flex; flex-direction: column; gap: 9px; }
+    .card {
+      background: var(--creme); border-radius: 15px; padding: 12px 14px;
+      border-left: 6px solid var(--amarelo); box-shadow: 0 6px 14px rgba(2,62,138,0.07);
+    }
+    .card.pago { border-left-color: var(--verde); background: #f4fff9; }
+
+    .topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .esq { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .esq input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--azul-escuro); flex-shrink: 0; }
+    .data-txt { font-weight: 900; font-size: 0.94rem; }
+    .func-txt { font-size: 0.82rem; font-weight: 800; color: var(--azul-medio); }
+
+    .topo-dir { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .status-badge {
+      display: inline-block; border-radius: 99px; padding: 5px 11px;
+      font-size: 0.74rem; font-weight: 900; white-space: nowrap;
+    }
+    .status-badge.pendente { background: #fef3c7; color: #b45309; }
+    .status-badge.pago { background: #d1fae5; color: #065f46; }
+
+    .btn-edit-card {
+      border: none; border-radius: 9px; padding: 5px 9px; background: #e0f4ff;
+      color: var(--azul-escuro); font-family: 'Nunito', sans-serif; font-size: 0.74rem;
+      font-weight: 800; cursor: pointer;
+    }
+
+    .horarios {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+      background: rgba(224,244,255,0.5); border-radius: 10px; padding: 8px; text-align: center;
+    }
+    .horarios span { display: block; font-size: 0.72rem; font-weight: 700; color: var(--azul-medio); }
+    .horarios strong { font-size: 0.95rem; font-weight: 900; }
+    .falta { color: var(--vermelho); cursor: pointer; text-decoration: underline; }
+
+    .obs-txt {
+      margin-top: 7px; font-size: 0.82rem; font-weight: 700; color: #475569;
+      background: rgba(255,255,255,0.75); padding: 5px 9px; border-radius: 8px;
+    }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2,62,138,0.45);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 99;
+    }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--creme); width: 100%; max-width: 380px; border-radius: 18px; padding: 18px; }
+    .modal h2 { font-size: 1.1rem; font-weight: 900; margin-bottom: 10px; }
+    .modal .row { margin-bottom: 10px; }
+    .modal .row-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 10px; }
+    .modal label { display: block; font-size: 0.82rem; font-weight: 800; margin-bottom: 3px; }
+    .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+    .overlay-reg {
+      position: fixed; inset: 0; background: rgba(2, 62, 138, 0.52);
+      backdrop-filter: blur(5px); display: none; align-items: center;
+      justify-content: center; padding: 20px; z-index: 200;
+    }
+    .overlay-reg.open { display: flex; }
+    .overlay-box {
+      background: var(--creme); border: 3px solid #fff; border-radius: 26px;
+      padding: 26px 24px; width: 100%; max-width: 300px; text-align: center;
+      box-shadow: 0 20px 45px rgba(2, 62, 138, 0.28); animation: popEntrada 0.22s ease-out;
+    }
+    .logo-ring-wrap {
+      position: relative; width: 122px; height: 122px; margin: 0 auto 14px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-ring {
+      position: absolute; inset: 0; border-radius: 50%; border: 5px solid transparent;
+      border-top-color: var(--rosa); border-right-color: var(--azul-medio);
+      animation: girarAnel 0.9s linear infinite;
+    }
+    .overlay-reg.sucesso .logo-ring {
+      border-color: var(--verde); animation: none; transform: scale(1.05);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .overlay-logo {
+      width: 104px; height: 104px; border-radius: 50%; object-fit: cover;
+      border: 3px solid #fff; animation: flutuarLogo 1.4s ease-in-out infinite;
+    }
+    .overlay-reg.sucesso .overlay-logo { animation: celebrarLogo 0.45s ease; }
+    .overlay-texto { font-size: 1.08rem; font-weight: 900; color: var(--azul-escuro); }
+    .overlay-sub { margin-top: 4px; font-size: 0.86rem; font-weight: 700; color: var(--azul-medio); }
+    .overlay-reg.sucesso .overlay-texto { color: #065f46; }
+
+    @keyframes girarAnel { to { transform: rotate(360deg); } }
+    @keyframes flutuarLogo { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.03); } }
+    @keyframes celebrarLogo { 0% { transform: scale(0.92); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    @keyframes popEntrada { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+    #areaRelatorio { display: none; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .wrap, .modal-bg, .overlay-reg { display: none !important; }
+      #areaRelatorio { display: block !important; padding: 16px; font-family: 'Nunito', sans-serif; }
+      table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+      th, td { border: 1px solid #cbd5e1; padding: 7px 8px; text-align: left; font-size: 0.84rem; }
+      th { background: #e0f4ff; color: #023e8a; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <img src="logo.jpeg" alt="Palácio do Sorvete" class="logo" onerror="this.style.display='none'">
+      <h1>Consulta</h1>
+    </div>
+
+    <div class="nav">
+      <a href="index.html" class="inactive">Lançar</a>
+      <a href="consulta.html" class="active">Consulta</a>
+      <a href="gestao.html" class="inactive">Gestão</a>
+    </div>
+
+    <div class="filtros">
+      <div class="filtros-linha-1">
+        <div class="campo-filtro">
+          <label for="filtroFunc">Funcionário</label>
+          <select id="filtroFunc"><option value="todos">Todos</option></select>
+        </div>
+        <div class="campo-filtro">
+          <label for="filtroStatus">Status</label>
+          <select id="filtroStatus">
+            <option value="todos">Todos</option>
+            <option value="pendente">Pendentes</option>
+            <option value="pago">Pagos</option>
+          </select>
+        </div>
+      </div>
+      <div class="filtros-linha-2">
+        <div class="campo-filtro">
+          <label for="filtroInicio">De</label>
+          <input type="date" id="filtroInicio">
+        </div>
+        <div class="campo-filtro">
+          <label for="filtroFim">Até</label>
+          <input type="date" id="filtroFim">
+        </div>
+        <button type="button" class="btn-limpar" id="btnLimparDatas">Limpar</button>
+      </div>
+    </div>
+
+    <div class="acoes">
+      <button class="btn btn-sec" id="btnTodos">Selecionar todos</button>
+      <button class="btn btn-rel" id="btnRelatorio">Relatório</button>
+      <button class="btn btn-zap" id="btnZap">WhatsApp</button>
+    </div>
+    <button class="btn btn-del btn-del-massa" id="btnExcluirSelecionados">Excluir selecionados</button>
+
+    <div id="lista" class="lista">Carregando...</div>
+  </div>
+
+  <!-- Modal editar / lançar batida -->
+  <div id="modalEdit" class="modal-bg">
+    <div class="modal">
+      <h2 id="editTitulo">Editar batida</h2>
+      <input type="hidden" id="editId">
+      <div class="row">
+        <label>Funcionário</label>
+        <select id="editFunc"></select>
+      </div>
+      <div class="row-2">
+        <div>
+          <label>Data</label>
+          <input type="date" id="editData">
+        </div>
+        <div>
+          <label>Tipo</label>
+          <select id="editTipo">
+            <option value="ENTRADA">Entrada</option>
+            <option value="SAIDA">Saída</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <label>Hora</label>
+        <input type="time" id="editHora">
+      </div>
+      <div class="row">
+        <label>Observação</label>
+        <textarea id="editObs" rows="2"></textarea>
+      </div>
+      <div class="modal-btns">
+        <button class="btn btn-sec" onclick="fecharEdit()">Cancelar</button>
+        <button class="btn btn-rel" onclick="salvarEdit()">Salvar</button>
+      </div>
+      <button class="btn btn-del" id="btnExcluir" style="width:100%;margin-top:8px;display:none;" onclick="excluirEdit()">Excluir batida</button>
+    </div>
+  </div>
+
+  <div id="overlayConsulta" class="overlay-reg" aria-hidden="true">
+    <div class="overlay-box">
+      <div class="logo-ring-wrap">
+        <div class="logo-ring"></div>
+        <img src="logo.jpeg" alt="Palácio do Sorvete" class="overlay-logo" onerror="this.style.display='none'">
+      </div>
+      <div id="overlayTexto" class="overlay-texto">Carregando consulta...</div>
+      <div id="overlaySub" class="overlay-sub">Aguarde um instante</div>
+    </div>
+  </div>
+
+  <div id="areaRelatorio"></div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxGEZE_sVzt1O9g5x6rYboVY_blc8kQcphHXXt4LVNWP5U2YuFIc4AjEk7hgLMuwcESZA/exec';
+
+    const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    let batidas = [];
+    let funcionarios = [];
+    let pagos = {};
+    let gruposVisiveis = [];
+    let aguardandoRetornoZap = false;
+
+    const overlayConsulta = document.getElementById('overlayConsulta');
+    const overlayTexto = document.getElementById('overlayTexto');
+    const overlaySub = document.getElementById('overlaySub');
+
+    function abrirOverlay(texto, sub = 'Aguarde um instante') {
+      overlayConsulta.classList.remove('sucesso');
+      overlayTexto.textContent = texto;
+      overlaySub.textContent = sub;
+      overlayConsulta.classList.add('open');
+      overlayConsulta.setAttribute('aria-hidden', 'false');
+    }
+
+    function concluirOverlay(texto, sub = 'Tudo certo', tempo = 900) {
+      overlayConsulta.classList.add('sucesso');
+      overlayTexto.textContent = texto;
+      overlaySub.textContent = sub;
+      return new Promise(resolve => {
+        setTimeout(() => {
+          overlayConsulta.classList.remove('open', 'sucesso');
+          overlayConsulta.setAttribute('aria-hidden', 'true');
+          resolve();
+        }, tempo);
+      });
+    }
+
+    function fecharOverlay() {
+      overlayConsulta.classList.remove('open', 'sucesso');
+      overlayConsulta.setAttribute('aria-hidden', 'true');
+    }
+
+    function diaSemana(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+      if (!m) return '';
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return `${m[3]}/${m[2]} • ${DIAS[dt.getDay()]}`;
+    }
+
+    function formatarBR(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+      return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+    }
+
+    function diffHoras(ent, sai) {
+      if (!ent || !sai) return '--:--';
+      const [h1, m1] = ent.split(':').map(Number);
+      const [h2, m2] = sai.split(':').map(Number);
+      if ([h1, m1, h2, m2].some(isNaN)) return '--:--';
+      let diff = (h2 * 60 + m2) - (h1 * 60 + m1);
+      if (diff < 0) diff += 1440;
+      return `${String(Math.floor(diff / 60)).padStart(2, '0')}:${String(diff % 60).padStart(2, '0')}`;
+    }
+
+    async function carregar(comOverlay = false) {
+      if (SCRIPT_URL.includes('COLE_SUA_URL')) {
+        document.getElementById('lista').textContent = 'Configure a URL do Apps Script.';
+        return;
+      }
+      if (comOverlay) abrirOverlay('Carregando consulta...', 'Buscando registros na planilha');
+      try {
+        const res = await fetch(`${SCRIPT_URL}?t=${Date.now()}`);
+        const json = await res.json();
+        batidas = json.batidas || [];
+        funcionarios = json.funcionarios || [];
+        pagos = json.pagos || {};
+
+        const sel = document.getElementById('filtroFunc');
+        const atual = sel.value;
+        sel.innerHTML = '<option value="todos">Todos</option>' + funcionarios.map(f => `<option value="${f}">${f}</option>`).join('');
+        if (atual) sel.value = atual;
+
+        render();
+      } finally {
+        if (comOverlay) fecharOverlay();
+      }
+    }
+
+    function montarGrupos() {
+      const mapa = {};
+      batidas.forEach(b => {
+        if (!b.data) return;
+        const chave = `${b.funcionario}__${b.data}`;
+        if (!mapa[chave]) {
+          mapa[chave] = { chave, funcionario: b.funcionario, data: b.data, entrada: null, saida: null, obs: [] };
+        }
+        if (b.tipo === 'ENTRADA' && !mapa[chave].entrada) mapa[chave].entrada = b;
+        if (b.tipo === 'SAIDA' && !mapa[chave].saida) mapa[chave].saida = b;
+        if (b.observacao && !mapa[chave].obs.includes(b.observacao)) mapa[chave].obs.push(b.observacao);
+      });
+      return Object.values(mapa).sort((a, b) => b.data.localeCompare(a.data));
+    }
+
+    function render() {
+      const fFunc = document.getElementById('filtroFunc').value;
+      const fStatus = document.getElementById('filtroStatus').value;
+      const fInicio = document.getElementById('filtroInicio').value;
+      const fFim = document.getElementById('filtroFim').value;
+
+      gruposVisiveis = montarGrupos().filter(g => {
+        const isPago = !!pagos[g.chave];
+        if (fFunc !== 'todos' && g.funcionario !== fFunc) return false;
+        if (fStatus === 'pago' && !isPago) return false;
+        if (fStatus === 'pendente' && isPago) return false;
+        if (fInicio && g.data < fInicio) return false;
+        if (fFim && g.data > fFim) return false;
+        return true;
+      });
+
+      const lista = document.getElementById('lista');
+      if (gruposVisiveis.length === 0) {
+        lista.innerHTML = '<div class="card">Nenhum registro encontrado no período.</div>';
+        return;
+      }
+
+      lista.innerHTML = gruposVisiveis.map(g => {
+        const isPago = !!pagos[g.chave];
+        const alvoEdit = (g.saida || g.entrada)?.id || '';
+        const entHtml = g.entrada
+          ? `<strong onclick="abrirEdit('${g.entrada.id}')" style="cursor:pointer">${g.entrada.hora}</strong>`
+          : `<span class="falta" onclick="novaBatida('${g.funcionario}','${g.data}','ENTRADA')">Falta entrada</span>`;
+        const saiHtml = g.saida
+          ? `<strong onclick="abrirEdit('${g.saida.id}')" style="cursor:pointer">${g.saida.hora}</strong>`
+          : `<span class="falta" onclick="novaBatida('${g.funcionario}','${g.data}','SAIDA')">Falta saída</span>`;
+        const total = (g.entrada && g.saida) ? diffHoras(g.entrada.hora, g.saida.hora) : 'Pendente';
+        const obsTexto = g.obs.join(' • ');
+
+        return `
+          <div class="card ${isPago ? 'pago' : ''}">
+            <div class="topo">
+              <div class="esq">
+                <input type="checkbox" class="chk" value="${g.chave}">
+                <div>
+                  <div class="data-txt">${diaSemana(g.data)}</div>
+                  <div class="func-txt">${g.funcionario}</div>
+                </div>
+              </div>
+              <div class="topo-dir">
+                ${alvoEdit ? `<button class="btn-edit-card" onclick="abrirEdit('${alvoEdit}')">Editar</button>` : ''}
+                <span class="status-badge ${isPago ? 'pago' : 'pendente'}">
+                  ${isPago ? 'Pago' : 'Pendente'}
+                </span>
+              </div>
+            </div>
+            <div class="horarios">
+              <div><span>Entrada</span>${entHtml}</div>
+              <div><span>Saída</span>${saiHtml}</div>
+              <div><span>Total</span><strong>${total}</strong></div>
+            </div>
+            ${obsTexto ? `<div class="obs-txt">Obs: ${obsTexto}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function preencherSelectFuncEdit(valor) {
+      const lista = Array.from(new Set([...funcionarios, valor].filter(Boolean)));
+      document.getElementById('editFunc').innerHTML = lista.map(f => `<option value="${f}">${f}</option>`).join('');
+      document.getElementById('editFunc').value = valor || '';
+    }
+
+    function abrirEdit(id) {
+      const b = batidas.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('editTitulo').textContent = `Editar ${b.funcionario}`;
+      document.getElementById('editId').value = b.id;
+      preencherSelectFuncEdit(b.funcionario);
+      document.getElementById('editData').value = b.data;
+      document.getElementById('editTipo').value = b.tipo;
+      document.getElementById('editHora').value = b.hora;
+      document.getElementById('editObs').value = b.observacao || '';
+      document.getElementById('btnExcluir').style.display = 'block';
+      document.getElementById('modalEdit').classList.add('open');
+    }
+
+    function novaBatida(func, data, tipo) {
+      document.getElementById('editTitulo').textContent = `Lançar ${tipo === 'ENTRADA' ? 'Entrada' : 'Saída'}`;
+      document.getElementById('editId').value = '';
+      preencherSelectFuncEdit(func);
+      document.getElementById('editData').value = data;
+      document.getElementById('editTipo').value = tipo;
+      document.getElementById('editHora').value = '';
+      document.getElementById('editObs').value = '';
+      document.getElementById('btnExcluir').style.display = 'none';
+      document.getElementById('modalEdit').classList.add('open');
+    }
+
+    function fecharEdit() {
+      document.getElementById('modalEdit').classList.remove('open');
+    }
+
+    async function salvarEdit() {
+      const id = document.getElementById('editId').value;
+      const payload = {
+        action: id ? 'updateBatida' : 'addBatida',
+        id,
+        funcionario: document.getElementById('editFunc').value,
+        data: document.getElementById('editData').value,
+        tipo: document.getElementById('editTipo').value,
+        hora: document.getElementById('editHora').value,
+        observacao: document.getElementById('editObs').value.trim()
+      };
+      fecharEdit();
+      abrirOverlay(id ? 'Salvando alterações...' : 'Salvando batida...', 'Atualizando planilha');
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        await concluirOverlay('Alteração salva!', 'Atualizando lista');
+        setTimeout(() => carregar(false), 650);
+      } catch {
+        fecharOverlay();
+      }
+    }
+
+    async function excluirEdit() {
+      const id = document.getElementById('editId').value;
+      if (!id || !confirm('Excluir esta batida? Essa ação não pode ser desfeita.')) return;
+      fecharEdit();
+      abrirOverlay('Excluindo batida...', 'Removendo da planilha');
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'deleteBatida', id })
+        });
+        await concluirOverlay('Batida excluída!', 'Atualizando lista');
+        setTimeout(() => carregar(false), 650);
+      } catch {
+        fecharOverlay();
+      }
+    }
+
+    document.getElementById('btnExcluirSelecionados').addEventListener('click', async () => {
+      const marcadas = Array.from(document.querySelectorAll('.chk:checked')).map(c => c.value);
+      if (!marcadas.length) {
+        alert('Selecione ao menos um item para excluir.');
+        return;
+      }
+
+      const ok = confirm(
+        `Excluir ${marcadas.length} registro(s) selecionado(s)?\n\nEssa ação não pode ser desfeita.`
+      );
+      if (!ok) return;
+
+      const itens = gruposVisiveis.filter(g => marcadas.includes(g.chave));
+      const idsParaExcluir = [];
+      itens.forEach(g => {
+        if (g.entrada?.id) idsParaExcluir.push(g.entrada.id);
+        if (g.saida?.id) idsParaExcluir.push(g.saida.id);
+      });
+
+      const chavesSet = new Set(marcadas);
+      const idsSet = new Set(idsParaExcluir);
+      batidas = batidas.filter(b => !idsSet.has(b.id));
+      chavesSet.forEach(ch => delete pagos[ch]);
+      render();
+
+      const btn = document.getElementById('btnExcluirSelecionados');
+      btn.disabled = true;
+      btn.textContent = 'Excluindo...';
+      abrirOverlay(`Excluindo ${marcadas.length} registro(s)...`, 'Removendo da planilha');
+
+      try {
+        for (const id of idsParaExcluir) {
+          await fetch(SCRIPT_URL, {
+            method: 'POST', mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'deleteBatida', id })
+          });
+        }
+        await concluirOverlay('Registros excluídos!', 'Atualizando consulta');
+        setTimeout(() => carregar(false), 900);
+      } catch {
+        fecharOverlay();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Excluir selecionados';
+      }
+    });
+
+    function obterItensSelecionadosOuVisiveis() {
+      const marcadas = Array.from(document.querySelectorAll('.chk:checked')).map(c => c.value);
+      return marcadas.length ? gruposVisiveis.filter(g => marcadas.includes(g.chave)) : gruposVisiveis;
+    }
+
+    async function atualizarAposEnvioWhatsApp() {
+      aguardandoRetornoZap = false;
+      document.querySelectorAll('.chk:checked').forEach(c => { c.checked = false; });
+      await carregar(false);
+    }
+
+    document.getElementById('btnLimparDatas').addEventListener('click', () => {
+      document.getElementById('filtroInicio').value = '';
+      document.getElementById('filtroFim').value = '';
+      render();
+    });
+
+    document.getElementById('btnTodos').addEventListener('click', () => {
+      const chks = Array.from(document.querySelectorAll('.chk'));
+      const all = chks.every(c => c.checked);
+      chks.forEach(c => c.checked = !all);
+    });
+
+    document.getElementById('btnZap').addEventListener('click', () => {
+      const itens = obterItensSelecionadosOuVisiveis();
+      if (!itens.length) {
+        alert('Nenhum registro para enviar.');
+        return;
+      }
+
+      const fInicio = document.getElementById('filtroInicio').value;
+      const fFim = document.getElementById('filtroFim').value;
+      const periodoTxt = (fInicio || fFim)
+        ? `Período: ${fInicio ? formatarBR(fInicio) : 'início'} até ${fFim ? formatarBR(fFim) : 'hoje'}`
+        : 'Período: todos os dias';
+
+      const linhas = itens.map(g => {
+        const ent = g.entrada ? g.entrada.hora : 'Falta entrada';
+        const sai = g.saida ? g.saida.hora : 'Falta saída';
+        const tot = (g.entrada && g.saida) ? diffHoras(g.entrada.hora, g.saida.hora) : 'Pendente';
+        const status = pagos[g.chave] ? 'Pago' : 'Pendente';
+        const obs = g.obs.length ? `\n   Obs: ${g.obs.join(' • ')}` : '';
+        return `• *${g.funcionario}* — ${diaSemana(g.data)}\n   Entrada: ${ent} | Saída: ${sai} | Total: ${tot} (${status})${obs}`;
+      });
+
+      const texto = ['*Palácio do Sorvete — Controle de Horas*', periodoTxt, '', ...linhas].join('\n');
+      const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`;
+
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(texto).catch(() => {});
+      }
+
+      aguardandoRetornoZap = true;
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => {
+        if (aguardandoRetornoZap) {
+          atualizarAposEnvioWhatsApp();
+        }
+      }, 1400);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        if (aguardandoRetornoZap) {
+          atualizarAposEnvioWhatsApp();
+        } else {
+          carregar(false);
+        }
+      }
+    });
+
+    window.addEventListener('pageshow', (ev) => {
+      if (ev.persisted || aguardandoRetornoZap) {
+        atualizarAposEnvioWhatsApp();
+      }
+    });
+
+    document.getElementById('btnRelatorio').addEventListener('click', () => {
+      const itens = obterItensSelecionadosOuVisiveis();
+      if (!itens.length) return;
+
+      const fInicio = document.getElementById('filtroInicio').value;
+      const fFim = document.getElementById('filtroFim').value;
+      const periodoTxt = (fInicio || fFim)
+        ? `Período: ${fInicio ? formatarBR(fInicio) : 'início'} até ${fFim ? formatarBR(fFim) : 'hoje'}`
+        : 'Período: todos os dias';
+
+      const linhas = itens.map(g => `
+        <tr>
+          <td>${diaSemana(g.data)}</td>
+          <td>${g.funcionario}</td>
+          <td>${g.entrada ? g.entrada.hora : 'Falta entrada'}</td>
+          <td>${g.saida ? g.saida.hora : 'Falta saída'}</td>
+          <td>${(g.entrada && g.saida) ? diffHoras(g.entrada.hora, g.saida.hora) : 'Pendente'}</td>
+          <td>${pagos[g.chave] ? 'Pago' : 'Pendente'}</td>
+          <td>${g.obs.join(' • ') || '-'}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('areaRelatorio').innerHTML = `
+        <h2 style="color:#023e8a">Palácio do Sorvete — Relatório</h2>
+        <p style="margin:4px 0 8px;font-size:0.88rem;">${periodoTxt}</p>
+        <table>
+          <thead><tr><th>Data</th><th>Funcionário</th><th>Entrada</th><th>Saída</th><th>Total</th><th>Status</th><th>Obs.</th></tr></thead>
+          <tbody>${linhas}</tbody>
+        </table>
+      `;
+      window.print();
+    });
+
+    ['filtroFunc', 'filtroStatus', 'filtroInicio', 'filtroFim'].forEach(id => {
+      document.getElementById(id).addEventListener('change', render);
+    });
+
+    carregar(true);
+  </script>
+</body>
+</html>
